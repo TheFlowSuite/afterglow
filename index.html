@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Afterglow</title>
+<title>afterglow</title>
 <meta name="description" content="Tells you which nights are worth taking the camera out for neon signs, wet streets and fog.">
 <meta name="theme-color" content="#150e26">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23150e26'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ff5cae' stroke-width='3'/%3E%3C/svg%3E">
@@ -41,6 +41,7 @@ header{position:relative;background:var(--deep)}
 <svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Shopfront at night. The neon sign, wet pavement, rain and fog match the forecast for the selected night.">
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#120b28"/><stop offset="1" stop-color="#3b2a78"/></linearGradient>
+    <linearGradient id="duskg" x2="0" y2="1"><stop stop-color="#10358f"/><stop offset=".55" stop-color="#3f7fe0"/><stop offset=".8" stop-color="#e79ab8"/></linearGradient>
     <linearGradient id="road" x2="0" y2="1"><stop stop-color="#1c1433"/><stop offset="1" stop-color="#0e091b"/></linearGradient>
     <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
     <radialGradient id="halo"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
@@ -50,7 +51,7 @@ header{position:relative;background:var(--deep)}
     <mask id="wetmask"><rect y="410" width="1200" height="110" fill="url(#fade)"/></mask>
     <pattern id="rainp" width="46" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(9)"><path d="M8 4v26M31 48v30" stroke="#d9ceff" stroke-width="1.4" opacity=".6"/></pattern>
   </defs>
-  <rect width="1200" height="520" fill="url(#sky)"/>
+  <rect width="1200" height="520" fill="url(#sky)"/><rect id="dusk" width="1200" height="520" fill="url(#duskg)" opacity="0"/>
   <path fill="#241a4a" d="M0 230h90v-50h110v70h80v-90h120v360H0zM800 150h110v60h90v-80h120v50h80v340H800z"/>
   <g fill="#6d57b0" opacity=".7"><path d="M118 200h14v18h-14zM160 200h14v18h-14zM310 185h14v18h-14zM310 230h14v18h-14zM835 175h14v18h-14zM1030 160h14v18h-14zM1072 205h14v18h-14z"/></g>
   <!-- neighbours -->
@@ -76,7 +77,7 @@ header{position:relative;background:var(--deep)}
   <g id="fog"><rect y="190" width="1200" height="290" fill="url(#mist)"/><ellipse cx="250" cy="385" rx="420" ry="48" fill="#cbbcf5" opacity=".3" filter="url(#blur)"/><ellipse cx="960" cy="350" rx="380" ry="40" fill="#cbbcf5" opacity=".28" filter="url(#blur)"/></g>
   <rect id="rain" width="1200" height="520" fill="url(#rainp)"/>
 </svg>
-<div class="top wrap" style="left:0;right:0"><h1>Afterglow</h1><button id="place" aria-expanded="false" aria-controls="finder">Set your town</button></div>
+<div class="top wrap" style="left:0;right:0"><h1>afterglow</h1><button id="place" aria-expanded="false" aria-controls="finder">Set your town</button></div>
 </header>
 <div id="finder" hidden><div class="wrap">
   <form id="find"><input id="q" type="search" placeholder="Town or ZIP code" aria-label="Town or ZIP code" autocomplete="off"><button>Search</button><button type="button" id="gps">Use my location</button></form>
@@ -95,7 +96,7 @@ dl{margin:0;display:grid;gap:14px}dt{color:var(--soft);font-size:15px}dd{margin:
 <main>
 <section class="band"><div class="wrap" id="call" aria-live="polite">
   <div><p class="soft" id="when"></p><p id="head" style="font-weight:700"></p><p id="why"></p><p id="warn"></p></div>
-  <dl><div><dt>Best window</dt><dd id="win"></dd></div><div><dt>Blue hour</dt><dd id="blue"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Rain forecast</dt><dd id="conf"></dd></div><div><dt>Fog forecast</dt><dd id="fogconf"></dd></div></dl>
+  <dl><div><dt>Best window</dt><dd id="win"></dd></div><div><dt>Blue hour</dt><dd id="blue"></dd></div><div><dt>Blue hour sky</dt><dd id="skyq"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Sky and rain forecast</dt><dd id="conf"></dd></div><div><dt>Fog forecast</dt><dd id="fogconf"></dd></div></dl>
 </div></section>
 
 <style>
@@ -163,7 +164,7 @@ footer{padding-block:24px;font-size:14px;color:var(--soft)}
 <section class="band" id="kit"><div class="wrap">
   <div><h2>Starting settings for this night</h2><dl id="sets"></dl><p id="tip"></p></div>
   <div><h2>Tune the signal</h2>
-    <label for="want">What you're after<select id="want"><option value="either">Reflections or fog</option><option value="wet">Mostly wet-street reflections</option><option value="fog">Mostly fog and mist</option></select></label>
+    <label for="want">What you're after<select id="want"><option value="either">Any of it: blue hour, reflections or fog</option><option value="blue">Mostly blue hour</option><option value="wet">Mostly wet-street reflections</option><option value="fog">Mostly fog and mist</option></select></label>
     <label for="off">Signs usually off by<select id="off"><option value="1200">8 PM</option><option value="1260">9 PM</option><option value="1320">10 PM</option><option value="1380">11 PM</option><option value="1440">Midnight</option><option value="2160">They stay on all night</option></select></label>
     <label for="cut">Latest you'd stay out<select id="cut"><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option><option value="0">Midnight</option><option value="1">1 AM</option><option value="2">2 AM</option></select></label>
     <label for="unit">Units<select id="unit"><option value="us">°F and mph</option><option value="si">°C and km/h</option></select></label></div>
@@ -180,7 +181,8 @@ const save=(k,v)=>{try{localStorage.setItem('afterglow.'+k,JSON.stringify(v))}ca
 /* ---------- Tuning: change these numbers to change the app's taste ---------- */
 const TUNE={
   base:20,                                         // any night with lit signs
-  want:{either:{wet:50,fog:50},wet:{wet:65,fog:25},fog:{wet:25,fog:65}},
+  // sky = the most a perfect blue hour can score by itself, with dry streets and no fog
+  want:{either:{wet:50,fog:50,sky:92},blue:{wet:35,fog:20,sky:100},wet:{wet:65,fog:25,sky:72},fog:{wet:25,fog:65,sky:72}},
   blue:26,                                         // blue hour inside the window, wet or dry (halved if overcast)
   dark:.35,                                        // share of the score left once signs are usually off
   fogTrust:[.85,.07],                              // how far to believe fog tonight, and how much less per day out
@@ -208,7 +210,7 @@ function toHours(api){
     const p=Object.fromEntries(fmt.formatToParts(new Date(t*1000)).map(x=>[x.type,x.value]));
     const v=k=>h[k]?.[i]??null, next=k=>h[k]?.[i+1]??null; // rain figures cover the hour BEFORE the stamp
     const o={t,date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour,temp:v('temperature_2m'),dew:v('dew_point_2m'),rh:v('relative_humidity_2m')??70,
-      vis:v('visibility'),wind:v('wind_speed_10m')??0,gust:v('wind_gusts_10m')??0,cloud:(v('cloud_cover')??40)/100,code:next('weather_code')??v('weather_code')??0,
+      vis:v('visibility'),wind:v('wind_speed_10m')??0,gust:v('wind_gusts_10m')??0,cloud:(v('cloud_cover')??40)/100,low:(v('cloud_cover_low')??v('cloud_cover')??40)/100,mid:(v('cloud_cover_mid')??0)/100,high:(v('cloud_cover_high')??0)/100,code:next('weather_code')??v('weather_code')??0,
       rain:next('precipitation')??0,prob:next('precipitation_probability')};
     // Pavement: each mm of rain wets it, dry air and wind dry it
     const keep=clamp(.96-1.1*(1-o.rh/100)-.006*o.wind,.3,.96);
@@ -224,6 +226,13 @@ function toHours(api){
     return o;
   });
 }
+// How good the blue hour sky looks, 0 to 1. Low cloud hides it, some mid or high cloud adds texture, crisp air deepens it.
+function blueSky(h){
+  const open=(1-clamp((h.low-.15)/.5))*(1-.85*clamp((h.mid-.65)/.3)),up=Math.max(h.mid,h.high);
+  const texture=clamp(up/.25)*(1-.6*clamp((up-.7)/.3)),gap=h.temp==null||h.dew==null?3:h.temp-h.dew;
+  const crisp=Math.min(clamp((h.vis??16000)/20000),clamp(gap/4));
+  return open*(.62+.23*texture+.15*crisp)*(h.rain>=.1?.5:1);
+}
 const clock=(noon,min)=>noon+(min-720)*60; // minutes after midnight, past 1440 for the small hours
 function nightsFrom(api,opt,now){
   const H=toHours(api),lat=api.latitude,lon=api.longitude,w=TUNE.want[opt.want],dates=[...new Set(H.map(h=>h.date))],out=[];
@@ -238,12 +247,14 @@ function nightsFrom(api,opt,now){
     for(let t=start;t+900<=end;t+=900){const h=at(t);if(!h)break;
       slots.push({t,h,s:(TUNE.base+w.wet*h.wet+w.fog*h.fog*trust)*h.ok*(t<off?1:TUNE.dark)})}
     if(!slots.length) continue;
-    const n=Math.min(TUNE.windowMin/15,slots.length);let best=0,score=-1;
+    const bh=b0&&b1?at((b0+b1)/2):null,blueQ=bh?blueSky(bh):0;
+    const n=Math.min(TUNE.windowMin/15,slots.length);let best=0,score=-1,led=false;
     for(let i=0;i+n<=slots.length;i++){const W=slots.slice(i,i+n),a=W[0].t,mean=f=>W.reduce((q,x)=>q+f(x),0)/n;
       const inBlue=b0&&b1?clamp((Math.min(b1,a+n*900,off)-Math.max(b0,a))/900):0; // 15 minutes of it earns the full bonus
-      const m=clamp(mean(x=>x.s)+TUNE.blue*inBlue*(1-.5*mean(x=>x.h.cloud))*mean(x=>x.h.ok),0,100);if(m>score+.5){score=m;best=i}}
+      const mood=clamp(mean(x=>x.s)+TUNE.blue*inBlue*(1-.5*mean(x=>x.h.cloud))*mean(x=>x.h.ok),0,100);
+      const sky=w.sky*blueQ*inBlue*mean(x=>x.h.ok),m=Math.max(mood,sky);if(m>score+.5){score=m;best=i;led=sky>mood}}
     const pick=slots.slice(best,best+n),avg=f=>pick.reduce((a,x)=>a+f(x.h),0)/n,from=pick[0].t,to=from+n*900;
-    const N={off,dark:from>=off,blueIn:!!(b0&&b1&&Math.min(b1,to,off)-Math.max(b0,from)>=600),cloud:avg(h=>h.cloud),date:dates[k],noon:noon.t,lead,sunset,b0,b1,from,to,score:Math.round(score),wet:avg(h=>h.wet),fog:avg(h=>h.fog),rain:avg(h=>h.rain),
+    const N={blueQ,led,off,dark:from>=off,blueIn:!!(b0&&b1&&Math.min(b1,to,off)-Math.max(b0,from)>=600),cloud:avg(h=>h.cloud),date:dates[k],noon:noon.t,lead,sunset,b0,b1,from,to,score:Math.round(score),wet:avg(h=>h.wet),fog:avg(h=>h.fog),rain:avg(h=>h.rain),
       temp:avg(h=>h.temp??10),gust:Math.max(...pick.map(x=>x.h.gust)),storm:pick.some(x=>x.h.code>=95),snow:pick.some(x=>[71,73,75,77,85,86].includes(x.h.code)),
       ice:pick.some(x=>x.h.wet>.2&&x.h.temp!=null&&x.h.temp<=.5),peakRain:Math.max(...pick.map(x=>x.h.rain))};
     const before=H.filter(h=>h.t<from&&h.t>=from-8*HOUR&&h.rain>=.1); N.ended=N.rain<.1&&before.length?before.at(-1).t+HOUR:null;
@@ -272,7 +283,7 @@ function reasons(n){
   if(n.wet>.55)r.push(n.ended?`streets still wet after rain ending around ${hourName(n.ended)}`:'wet, reflective streets');
   else if(n.wet>.2)r.push('damp patches on the pavement');
   if(n.fog>.6)r.push('possible fog or mist');else if(n.fog>.3)r.push('a chance of haze or mist');
-  if(n.blueIn&&n.cloud<.6)r.push(r.length?'blue hour in the window':'dry streets, but a clean blue hour');
+  if(n.blueIn&&n.blueQ>=.85)r.push('a blue hour sky with some cloud to catch color');else if(n.blueIn&&n.blueQ>=.7)r.push('a deep, clear blue hour');else if(n.blueIn&&n.blueQ>=.45)r.push('a decent blue hour');
   if(!r.length)r.push('dry streets and flat, clear air');
   return r;
 }
@@ -280,6 +291,7 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1), c
 function headline(n){
   if(n.storm)return 'Thunderstorms. Leave the camera home.';
   if(n.dark)return 'Most signs will be off by then.';
+  if(n.verdict==='GO'&&n.led)return n.blueQ>=.85?'Blue hour could be stunning. Go.':'Clear, deep blue hour. Go.';
   if(n.verdict==='GO')return n.fog>.6&&n.wet>.5?'Wet streets and maybe fog. Go.':n.fog>.6?'Grab the camera, it could get foggy.':'Grab the camera, the streets will shine.';
   if(n.verdict==='MAYBE'&&n.blueIn&&n.wet<.25&&n.fog<.3)return 'Dry, but worth it for blue hour.';
   if(n.verdict==='MAYBE')return 'Could be good. Check again closer in.';
@@ -293,10 +305,12 @@ function warnings(n){
   if(n.gust>45)w.push(`Gusts up to ${speed(n.gust)}.`);
   return w.join(' ');
 }
+const skyWord=n=>!n.b0||!n.b1?'None':n.blueQ>=.85?'Stunning':n.blueQ>=.7?'Great':n.blueQ>=.45?'Decent':n.blueQ>=.2?'Weak':'Hidden by cloud';
 function settings(n){
   const falling=n.rain>=.1||n.snow;
   return {rows:[['Aperture',n.fog>.6?'f/2.8':'f/2 to f/2.8'],['Shutter',falling?'1/250 s':'1/125 s'],['Auto ISO limit','6400'],['Exposure comp.',n.fog>.6?'−0.3 EV':'−0.7 to −1 EV']],
-    tip:n.fog>.6?'Fog spreads the light, so shoot toward the sign and let the glow fill the frame. Focus on the sign’s edge, since haze can fool autofocus.'
+    tip:n.led?'Be set up before the window opens. Sign and sky only balance for about 10 minutes, so shoot your favorite sign first and leave room for the sky in the frame.'
+      :n.fog>.6?'Fog spreads the light, so shoot toward the sign and let the glow fill the frame. Focus on the sign’s edge, since haze can fool autofocus.'
       :n.wet>.4?'Get low, close to a puddle, and give the reflection half the frame. Expose for the tubes so the color doesn’t clip to white.'
       :'With dry streets, look for glass, car roofs and wet-looking paint for reflections. Expose for the tubes so the color doesn’t clip to white.'};
 }
@@ -311,7 +325,7 @@ function show(){
   $('when').textContent=`${nightName(n)}, ${day(n.noon,{month:'long',day:'numeric'})}`;
   $('head').textContent=headline(n);$('why').textContent=`${cap(list(reasons(n)))}. Around ${deg(n.temp)} with gusts to ${speed(n.gust)}.`;$('warn').textContent=warnings(n);
   $('win').textContent=span(n.from,n.to);$('blue').textContent=n.b0&&n.b1?span(n.b0,n.b1):'None this night';
-  $('score').textContent=n.score+' of 100';$('conf').textContent=n.lead<=1?'Fairly reliable':n.lead<=3?'Could shift':'Early look';
+  $('skyq').textContent=skyWord(n);$('dusk').style.opacity=n.led?n.blueQ:n.blueIn?n.blueQ*.5:0;$('score').textContent=n.score+' of 100';$('conf').textContent=n.lead<=1?'Fairly reliable':n.lead<=3?'Could shift':'Early look';
   $('fogconf').textContent=n.fog<.15?'None expected':n.lead===0?'Uncertain':n.lead<=2?'Rough guess':'Long shot';drawSpots(n);
   $('nights').replaceChildren(...nights.map((x,i)=>{
     const b=el('button');b.type='button';b.setAttribute('aria-pressed',i===sel);b.dataset.i=i;
@@ -402,17 +416,17 @@ $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text()),a=(Array.isArray(d)?d:d.spots).map(cleanSpot).filter(Boolean);if(!a.length)throw 0;
     const m=new Map(spots.map(s=>[s.id,s]));a.forEach(s=>m.set(s.id,s));spots=[...m.values()];if(keep())$('fileMsg').textContent=`Restored ${a.length} ${a.length===1?'spot':'spots'}.`}
-  catch{$('fileMsg').textContent='That file isn’t an Afterglow backup. Nothing changed.'}};
+  catch{$('fileMsg').textContent='That file isn’t an afterglow backup. Nothing changed.'}};
 addEventListener('storage',e=>{if(e.key==='afterglow.spots'){spots=readSpots();if(nights[sel])drawSpots(nights[sel])}});
 
 /* ---------- Data ---------- */
 function sampleApi(){ // same shape as Open-Meteo, so it runs through the real scoring
   const d=new Date();d.setHours(0,0,0,0);const t0=d/1000-86400,H={};
-  for(const k of['time','temperature_2m','dew_point_2m','relative_humidity_2m','visibility','wind_speed_10m','wind_gusts_10m','weather_code','precipitation','precipitation_probability','cloud_cover'])H[k]=[];
-  const mood=[0,3,1,0,2,0,3,1,0]; // 0 clear, 1 passing shower, 2 stormy, 3 rain then fog
+  for(const k of['time','temperature_2m','dew_point_2m','relative_humidity_2m','visibility','wind_speed_10m','wind_gusts_10m','weather_code','precipitation','precipitation_probability','cloud_cover','cloud_cover_low','cloud_cover_mid','cloud_cover_high'])H[k]=[];
+  const mood=[0,3,1,4,2,5,3,0,0]; // 0 clear, 1 passing shower, 2 stormy, 3 rain then fog, 4 high cloud, 5 gray
   for(let i=0;i<216;i++){const m=mood[Math.floor(i/24)],h=i%24,late=h>=16,T=7+5*Math.sin((h-9)/24*6.283),gap=m===3&&late?.4:m===1&&late?2.4:7;
     const rain=m===3&&h>=13&&h<=18?.9:m===1&&h>=16&&h<=19?.45:m===2&&late?5:0;
-    const row=[t0+i*HOUR,T,T-gap,Math.round(100-gap*5),m===3&&h>=18?1800:m===2&&late?7000:24000,m===2?34:m===3?5:12,m===2?68:m===3?9:22,m===2&&late?95:rain?61:0,rain,rain?85:5,m?90:10];
+    const row=[t0+i*HOUR,T,T-gap,Math.round(100-gap*5),m===3&&h>=18?1800:m===2&&late?7000:24000,m===2?34:m===3?5:12,m===2?68:m===3?9:22,m===2&&late?95:rain?61:0,rain,rain?85:5,m===4?45:m?95:5,m===0||m===4?5:90,m===4?20:0,m===4?45:0];
     Object.keys(H).forEach((k,j)=>H[k].push(row[j]))}
   return {latitude:40,longitude:new Date().getTimezoneOffset()*-.25,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,hourly:H};
 }
@@ -421,14 +435,14 @@ let run=0;
 async function refresh(){
   const id=++run;$('place').textContent=place?place.name:'Set your town';
   if(!place){sample=true;api=sampleApi();rebuild();note('This is a sample week. Set your town to see your real forecast.');return}
-  const key='v2,'+place.lat+','+place.lon,cache=load('cache',null),mine=cache?.key===key?cache:null;
+  const key='v3,'+place.lat+','+place.lon,cache=load('cache',null),mine=cache?.key===key?cache:null;
   if(mine){api=mine.api;sample=false;rebuild(true)}
   if(mine&&Date.now()-mine.at<30*60e3){note('');return}
   note('Getting the forecast…');
   try{
     const u=new URL('https://api.open-meteo.com/v1/forecast');
     u.search=new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'auto',timeformat:'unixtime',past_days:1,forecast_days:9,
-      hourly:'temperature_2m,cloud_cover,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,visibility,wind_speed_10m,wind_gusts_10m'});
+      hourly:'temperature_2m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,visibility,wind_speed_10m,wind_gusts_10m'});
     const r=await get(u);if(id!==run)return;if(!r.hourly?.time?.length)throw Error('empty');
     api=r;sample=false;save('cache',{key,at:Date.now(),api:r});rebuild(!!mine);note('');
   }catch(e){if(id!==run)return;
