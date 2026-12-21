@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterglow</title>
+<meta name="description" content="Tells you which nights are worth taking the camera out for neon signs, wet streets and fog.">
+<meta name="theme-color" content="#150e26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23150e26'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ff5cae' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Tilt+Neon&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#150e26;--deep:#0e091b;--raise:#231840;--line:#3a2b61;--ink:#f3eeff;--soft:#b9add6;--violet:#a78bfa;--pink:#ff5cae;--aqua:#6fe3e1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h2{font-size:22px;line-height:1.2}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--raise);padding:8px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--violet)}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(26px,4vw,48px)}
+.soft{color:var(--soft)}a{color:var(--violet)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;background:var(--deep)}
+#scene{display:block;width:100%;height:clamp(330px,44vw,470px)}
+#scene g,#scene rect,#scene path{transition:opacity .5s}
+.top{position:absolute;inset:0 0 auto;padding-block:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
+.top h1{font:400 25px/1 "Tilt Neon",Figtree,sans-serif}
+#place{max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#231840e6}
+#finder{background:var(--raise);border-bottom:1px solid var(--line);padding-block:16px}
+#finder form{display:flex;gap:8px;flex-wrap:wrap}#q{flex:1 1 200px;background:var(--bg)}
+#hits{display:grid;gap:6px;margin-top:10px}#hits button{text-align:left;background:var(--bg)}
+#note{background:var(--violet);color:#150e26;font-weight:600;padding-block:10px}
+</style>
+<header>
+<svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Shopfront at night. The neon sign, wet pavement, rain and fog match the forecast for the selected night.">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#120b28"/><stop offset="1" stop-color="#3b2a78"/></linearGradient>
+    <linearGradient id="road" x2="0" y2="1"><stop stop-color="#1c1433"/><stop offset="1" stop-color="#0e091b"/></linearGradient>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#cbbcf5" stop-opacity="0"/><stop offset=".6" stop-color="#cbbcf5" stop-opacity=".75"/><stop offset="1" stop-color="#cbbcf5" stop-opacity="0"/></linearGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="smear" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5 11"/></filter>
+    <mask id="wetmask"><rect y="410" width="1200" height="110" fill="url(#fade)"/></mask>
+    <pattern id="rainp" width="46" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(9)"><path d="M8 4v26M31 48v30" stroke="#d9ceff" stroke-width="1.4" opacity=".6"/></pattern>
+  </defs>
+  <rect width="1200" height="520" fill="url(#sky)"/>
+  <path fill="#241a4a" d="M0 230h90v-50h110v70h80v-90h120v360H0zM800 150h110v60h90v-80h120v50h80v340H800z"/>
+  <g fill="#6d57b0" opacity=".7"><path d="M118 200h14v18h-14zM160 200h14v18h-14zM310 185h14v18h-14zM310 230h14v18h-14zM835 175h14v18h-14zM1030 160h14v18h-14zM1072 205h14v18h-14z"/></g>
+  <!-- neighbours -->
+  <path fill="#1a1236" d="M0 290h345v120H0zM855 275h345v135H855z"/>
+  <path fill="#2f2257" d="M30 325h120v60H30zM180 325h130v60H180zM890 315h130v70H890zM1050 315h120v70h-120z"/>
+  <path fill="#120b24" d="M0 290h345v10H0zM855 275h345v10H855z"/>
+  <!-- the shop -->
+  <path fill="#201540" d="M345 92h510v318H345z"/><path fill="#33235f" d="M335 84h530v16H335z"/>
+  <g stroke="#2b1d53" stroke-width="2"><path d="M345 125h510M345 150h510M345 175h510M345 200h510M345 225h510M345 250h510"/></g>
+  <path id="glass" fill="#ffd9a0" d="M375 300h190v84H375zM655 300h170v84H655z"/>
+  <path fill="#201540" d="M467 300h6v84h-6zM737 300h6v84h-6z"/>
+  <path fill="#120b24" d="M582 292h58v118h-58z"/><path id="glass2" fill="#ffc77a" d="M590 300h42v70h-42z"/>
+  <path fill="#5a2f86" d="M360 268h480l16 30H344z"/><path fill="#7b46b0" d="M408 268h48l-4 30h-52zM504 268h48l-2 30h-52zM600 268h48l2 30h-52zM696 268h48l6 30h-52zM792 268h48l16 30h-54z"/>
+  <!-- street -->
+  <path fill="#2c2052" d="M0 410h1200v16H0z"/><path fill="url(#road)" d="M0 426h1200v94H0z"/>
+  <g id="wet" mask="url(#wetmask)">
+    <g transform="translate(0 820) scale(1 -1)" filter="url(#smear)"><use href="#glass"/><use href="#glass2"/></g>
+    <g transform="translate(0 655) scale(1 -1)" filter="url(#smear)"><use href="#tubes"/></g>
+  </g>
+  <g id="lit"><ellipse id="glow" cx="600" cy="182" rx="400" ry="200" fill="url(#halo)"/><g filter="url(#blur)" opacity=".9"><use href="#tubes"/></g></g>
+  <g id="tubes" fill="none"><rect x="430" y="122" width="340" height="122" rx="30" stroke="currentColor" stroke-width="7"/>
+    <text id="sign" x="600" y="215" text-anchor="middle" font-family="'Tilt Neon',Figtree,sans-serif" font-size="92" fill="currentColor">...</text></g>
+  <g id="fog"><rect y="190" width="1200" height="290" fill="url(#mist)"/><ellipse cx="250" cy="385" rx="420" ry="48" fill="#cbbcf5" opacity=".3" filter="url(#blur)"/><ellipse cx="960" cy="350" rx="380" ry="40" fill="#cbbcf5" opacity=".28" filter="url(#blur)"/></g>
+  <rect id="rain" width="1200" height="520" fill="url(#rainp)"/>
+</svg>
+<div class="top wrap" style="left:0;right:0"><h1>Afterglow</h1><button id="place" aria-expanded="false" aria-controls="finder">Set your town</button></div>
+</header>
+<div id="finder" hidden><div class="wrap">
+  <form id="find"><input id="q" type="search" placeholder="Town or ZIP code" aria-label="Town or ZIP code" autocomplete="off"><button>Search</button><button type="button" id="gps">Use my location</button></form>
+  <div id="hits" role="status"></div>
+</div></div>
+<div id="note" role="status"><div class="wrap" id="noteText">Loading…</div></div>
+
+<style>
+#call{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+#head{font-size:clamp(30px,5vw,46px);line-height:1.08;margin-block:4px 10px;text-wrap:balance}
+#why{font-size:18px;max-width:56ch}
+#warn{margin-top:12px;color:var(--aqua);font-weight:600}
+dl{margin:0;display:grid;gap:14px}dt{color:var(--soft);font-size:15px}dd{margin:0;font-size:22px;font-weight:700;line-height:1.25}
+@media(max-width:680px){#call{grid-template-columns:1fr}dl{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<section class="band"><div class="wrap" id="call" aria-live="polite">
+  <div><p class="soft" id="when"></p><p id="head" style="font-weight:700"></p><p id="why"></p><p id="warn"></p></div>
+  <dl><div><dt>Best window</dt><dd id="win"></dd></div><div><dt>Blue hour</dt><dd id="blue"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Rain forecast</dt><dd id="conf"></dd></div><div><dt>Fog forecast</dt><dd id="fogconf"></dd></div></dl>
+</div></section>
+
+<style>
+#where{background:var(--raise)}.bar2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.pri{background:var(--violet);color:#150e26;border-color:var(--violet)}
+#spots{display:grid;gap:0;margin-top:14px}
+.spot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-block:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.spot h3{margin:0;font-size:18px}.spot.no h3{color:var(--soft)}.spot .first{color:var(--pink);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts button,.acts a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;background:none;border:1px solid var(--line);border-radius:10px;font-weight:600;text-decoration:none}
+#where button:not(.pri){background:var(--bg)}#save2{margin-top:14px;font-size:15px}#undo{margin-top:12px}
+dialog{width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px}dialog::backdrop{background:#0e091bcc}
+dialog input:not([type=checkbox]),dialog select{display:block;width:100%;margin-top:6px;background:var(--raise)}
+fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}.days{display:flex;flex-wrap:wrap;gap:4px 14px}
+.days label,.chk{display:flex;gap:8px;align-items:center;margin-top:6px;min-height:36px;font-weight:400}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--violet)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.spot{grid-template-columns:1fr}}
+</style>
+<section class="band" id="where"><div class="wrap">
+  <div class="bar2"><h2 id="whereTitle">Where to go</h2><button id="add" class="pri" type="button">Add a spot</button></div>
+  <div id="spots"></div>
+  <p id="undo" role="status" hidden><span id="gone"></span> <button id="undoBtn" type="button">Undo</button></p>
+  <div id="save2" class="soft"><p>Spots are saved in this browser only. Keep a backup, since phones can clear site data.</p>
+    <div class="acts" style="margin-top:8px"><button id="backup" type="button">Back up spots</button><button id="restore" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="fileMsg" role="status"></p></div>
+</div></section>
+<dialog id="dlg" aria-labelledby="dlgT"><form id="spotForm">
+  <h2 id="dlgT">Add a spot</h2>
+  <label for="sName">Name<input id="sName" required maxlength="80" placeholder="Golden Dragon, red dragon sign"></label>
+  <label for="sWhere">Address or cross streets<input id="sWhere" maxlength="160"></label>
+  <div class="two"><label for="sOff">Sign goes off<select id="sOff"></select></label>
+  <label for="sFace">Sign faces<select id="sFace"><option value="">Not sure</option></select></label></div>
+  <fieldset><legend>Dark on these days</legend><div class="days" id="sDays"></div></fieldset>
+  <label class="chk" for="sPud"><input id="sPud" type="checkbox">Pavement holds puddles</label>
+  <label for="sNote">Note<input id="sNote" maxlength="200" placeholder="Best from across the street"></label>
+  <div class="bar2" style="margin-top:20px"><button type="button" id="cancel">Cancel</button><button class="pri">Save spot</button></div>
+</form></dialog>
+
+<style>
+#week{background:var(--deep)}
+#nights{display:grid;gap:6px;margin-top:16px}
+#nights button{display:grid;grid-template-columns:110px 74px minmax(0,1fr) 34px;gap:4px 16px;align-items:center;text-align:left;padding:12px 14px;background:none;border-color:transparent;font-weight:400}
+#nights button:hover{border-color:var(--line)}#nights button[aria-pressed=true]{background:var(--raise);border-color:var(--violet)}
+#nights b{font-weight:700}.verd{font:400 21px/1 "Tilt Neon",Figtree,sans-serif}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:5px}.bar i{display:block;height:100%}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:560px){#nights button{grid-template-columns:minmax(0,1fr) auto 30px}#nights .mid{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" id="week"><div class="wrap"><h2>The week ahead</h2><div id="nights"></div></div></section>
+
+<style>
+#hours{display:grid;gap:3px;margin-top:16px}
+.hr{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) 92px;gap:14px;align-items:center;padding:7px 10px;border-radius:8px}
+.hr.best{background:var(--raise)}.hr.head{color:var(--soft);font-size:15px}.hr .bar{margin:0}
+.hr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.hr{grid-template-columns:52px repeat(3,minmax(0,1fr)) 48px;gap:9px;padding-inline:6px}.wind{display:none}}
+</style>
+<section class="band"><div class="wrap"><h2 id="hourTitle">Hour by hour</h2><p class="soft">The shaded rows are the best window.</p><div id="hours"></div></div></section>
+
+<style>
+#kit{background:var(--raise)}#kit .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px}
+#kit dl{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}#kit p{margin-top:12px}
+label{display:block;font-weight:600;margin-top:16px}select{display:block;width:100%;margin-top:6px;background:var(--bg)}
+@media(max-width:680px){#kit .wrap{grid-template-columns:1fr}}
+footer{padding-block:24px;font-size:14px;color:var(--soft)}
+</style>
+<section class="band" id="kit"><div class="wrap">
+  <div><h2>Starting settings for this night</h2><dl id="sets"></dl><p id="tip"></p></div>
+  <div><h2>Tune the signal</h2>
+    <label for="want">What you're after<select id="want"><option value="either">Reflections or fog</option><option value="wet">Mostly wet-street reflections</option><option value="fog">Mostly fog and mist</option></select></label>
+    <label for="off">Signs usually off by<select id="off"><option value="1200">8 PM</option><option value="1260">9 PM</option><option value="1320">10 PM</option><option value="1380">11 PM</option><option value="1440">Midnight</option><option value="2160">They stay on all night</option></select></label>
+    <label for="cut">Latest you'd stay out<select id="cut"><option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option><option value="0">Midnight</option><option value="1">1 AM</option><option value="2">2 AM</option></select></label>
+    <label for="unit">Units<select id="unit"><option value="us">°F and mph</option><option value="si">°C and km/h</option></select></label></div>
+</div></section>
+</main>
+<footer class="wrap">Weather data by <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0. Pavement wetness and fog are estimates, so look out the window before you leave.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), HOUR=3600, clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('afterglow.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('afterglow.'+k,JSON.stringify(v))}catch{}};
+
+/* ---------- Tuning: change these numbers to change the app's taste ---------- */
+const TUNE={
+  base:20,                                         // any night with lit signs
+  want:{either:{wet:50,fog:50},wet:{wet:65,fog:25},fog:{wet:25,fog:65}},
+  blue:26,                                         // blue hour inside the window, wet or dry (halved if overcast)
+  dark:.35,                                        // share of the score left once signs are usually off
+  fogTrust:[.85,.07],                              // how far to believe fog tonight, and how much less per day out
+  go:70, maybe:40,                                 // verdict cut-offs
+  windowMin:90                                     // length of a photo walk
+};
+
+/* ---------- Sun: elevation in degrees, good to about a minute of time ---------- */
+function sunAlt(t,lat,lon){
+  const r=Math.PI/180,d=t/86400+2440587.5-2451545,g=(357.529+.98560028*d)*r,q=280.459+.98564736*d;
+  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r,dec=Math.asin(Math.sin(e)*Math.sin(L));
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),st=(280.46062+360.98564737*d+lon)*r,h=st-ra;
+  return Math.asin(Math.sin(lat*r)*Math.sin(dec)+Math.cos(lat*r)*Math.cos(dec)*Math.cos(h))/r;
+}
+function crossing(from,lat,lon,deg){ // first time after `from` that the sun sinks past deg
+  for(let t=from;t<from+14*HOUR;t+=60) if(sunAlt(t,lat,lon)>deg&&sunAlt(t+60,lat,lon)<=deg) return t+60;
+  return null;
+}
+
+/* ---------- Forecast -> hours -> nights ---------- */
+function toHours(api){
+  const h=api.hourly,fmt=new Intl.DateTimeFormat('en-CA',{timeZone:api.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+  let wet=0;
+  return h.time.map((t,i)=>{
+    const p=Object.fromEntries(fmt.formatToParts(new Date(t*1000)).map(x=>[x.type,x.value]));
+    const v=k=>h[k]?.[i]??null, next=k=>h[k]?.[i+1]??null; // rain figures cover the hour BEFORE the stamp
+    const o={t,date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour,temp:v('temperature_2m'),dew:v('dew_point_2m'),rh:v('relative_humidity_2m')??70,
+      vis:v('visibility'),wind:v('wind_speed_10m')??0,gust:v('wind_gusts_10m')??0,cloud:(v('cloud_cover')??40)/100,code:next('weather_code')??v('weather_code')??0,
+      rain:next('precipitation')??0,prob:next('precipitation_probability')};
+    // Pavement: each mm of rain wets it, dry air and wind dry it
+    const keep=clamp(.96-1.1*(1-o.rh/100)-.006*o.wind,.3,.96);
+    wet=clamp(wet*keep+o.rain*(o.prob==null?.8:.4+.6*o.prob/100)/.8);
+    o.wet=wet;
+    // Fog: forecast visibility, or near-saturated air with light wind
+    const seen=o.vis==null?0:o.vis<1000?1:o.vis<3000?.8:o.vis<6000?.55:o.vis<10000?.25:0;
+    const gap=o.temp==null||o.dew==null?9:o.temp-o.dew;
+    const ripe=clamp((2.5-gap)/2)*clamp((18-o.wind)/12)*.7;
+    o.fog=Math.max(seen,ripe);
+    // How workable it is with a camera in hand
+    o.ok=o.code>=95?.2:clamp(1-clamp((o.rain-1)/4)*.7-clamp((o.gust-35)/40)*.5-(o.temp!=null&&o.temp<-8?.2:0),.15);
+    return o;
+  });
+}
+const clock=(noon,min)=>noon+(min-720)*60; // minutes after midnight, past 1440 for the small hours
+function nightsFrom(api,opt,now){
+  const H=toHours(api),lat=api.latitude,lon=api.longitude,w=TUNE.want[opt.want],dates=[...new Set(H.map(h=>h.date))],out=[];
+  for(let k=0;k<dates.length-1&&out.length<7;k++){
+    const noon=H.find(h=>h.date===dates[k]&&h.hour===12); if(!noon) continue;
+    const cutH=H.find(h=>h.date===dates[k+(opt.cut<12?1:0)]&&h.hour===opt.cut); if(!cutH) continue;
+    const sunset=crossing(noon.t,lat,lon,-.833),b0=crossing(noon.t,lat,lon,-4),b1=crossing(noon.t,lat,lon,-8);
+    const first=b0??cutH.t-2*HOUR, end=Math.max(cutH.t,first+TUNE.windowMin*60);
+    const start=Math.max(first,now); if(end-start<1800) continue; // that evening is over
+    const lead=Math.max(0,Math.round((noon.t-now)/86400)), trust=TUNE.fogTrust[0]-TUNE.fogTrust[1]*lead, off=clock(noon.t,opt.off);
+    const at=t=>H.find(h=>t>=h.t&&t<h.t+HOUR), slots=[];
+    for(let t=start;t+900<=end;t+=900){const h=at(t);if(!h)break;
+      slots.push({t,h,s:(TUNE.base+w.wet*h.wet+w.fog*h.fog*trust)*h.ok*(t<off?1:TUNE.dark)})}
+    if(!slots.length) continue;
+    const n=Math.min(TUNE.windowMin/15,slots.length);let best=0,score=-1;
+    for(let i=0;i+n<=slots.length;i++){const W=slots.slice(i,i+n),a=W[0].t,mean=f=>W.reduce((q,x)=>q+f(x),0)/n;
+      const inBlue=b0&&b1?clamp((Math.min(b1,a+n*900,off)-Math.max(b0,a))/900):0; // 15 minutes of it earns the full bonus
+      const m=clamp(mean(x=>x.s)+TUNE.blue*inBlue*(1-.5*mean(x=>x.h.cloud))*mean(x=>x.h.ok),0,100);if(m>score+.5){score=m;best=i}}
+    const pick=slots.slice(best,best+n),avg=f=>pick.reduce((a,x)=>a+f(x.h),0)/n,from=pick[0].t,to=from+n*900;
+    const N={off,dark:from>=off,blueIn:!!(b0&&b1&&Math.min(b1,to,off)-Math.max(b0,from)>=600),cloud:avg(h=>h.cloud),date:dates[k],noon:noon.t,lead,sunset,b0,b1,from,to,score:Math.round(score),wet:avg(h=>h.wet),fog:avg(h=>h.fog),rain:avg(h=>h.rain),
+      temp:avg(h=>h.temp??10),gust:Math.max(...pick.map(x=>x.h.gust)),storm:pick.some(x=>x.h.code>=95),snow:pick.some(x=>[71,73,75,77,85,86].includes(x.h.code)),
+      ice:pick.some(x=>x.h.wet>.2&&x.h.temp!=null&&x.h.temp<=.5),peakRain:Math.max(...pick.map(x=>x.h.rain))};
+    const before=H.filter(h=>h.t<from&&h.t>=from-8*HOUR&&h.rain>=.1); N.ended=N.rain<.1&&before.length?before.at(-1).t+HOUR:null;
+    N.verdict=N.score>=TUNE.go?'GO':N.score>=TUNE.maybe?'MAYBE':'SKIP';
+    N.hours=H.filter(h=>h.t+HOUR>(sunset??first)&&h.t<end);
+    out.push(N);
+  }
+  return out;
+}
+
+/* ---------- Words ---------- */
+let api,nights=[],sel=0,opt={want:'either',cut:23,off:1320,unit:'us',...load('opt',{})},place=load('place',null),sample=false;
+const time=t=>t==null?'None':new Intl.DateTimeFormat('en-US',{timeZone:api.timezone,hour:'numeric',minute:'2-digit'}).format(new Date(t*1000));
+const hourName=t=>new Intl.DateTimeFormat('en-US',{timeZone:api.timezone,hour:'numeric'}).format(new Date(t*1000));
+const span=(a,b)=>{let x=time(a),y=time(b);return x.slice(-2)===y.slice(-2)?x.slice(0,-3)+' to '+y:x+' to '+y};
+const day=(t,o)=>new Intl.DateTimeFormat('en-US',{timeZone:api.timezone,...o}).format(new Date(t*1000));
+const today=()=>day(Date.now()/1000,{dateStyle:'short'});
+const nightName=n=>day(n.noon,{dateStyle:'short'})===today()?'Tonight':day(n.noon,{weekday:'long'});
+const deg=c=>opt.unit==='us'?Math.round(c*9/5+32)+'°F':Math.round(c)+'°C';
+const speed=k=>opt.unit==='us'?Math.round(k*.6214)+' mph':Math.round(k)+' km/h';
+const COLOR={GO:'#ff5cae',MAYBE:'#6fe3e1',SKIP:'#7d6cab'};
+function reasons(n){
+  const r=[];
+  if(n.snow)r.push('snow in the air');
+  else if(n.rain>=1.5)r.push('steady rain');else if(n.rain>=.1)r.push('light rain');
+  if(n.wet>.55)r.push(n.ended?`streets still wet after rain ending around ${hourName(n.ended)}`:'wet, reflective streets');
+  else if(n.wet>.2)r.push('damp patches on the pavement');
+  if(n.fog>.6)r.push('possible fog or mist');else if(n.fog>.3)r.push('a chance of haze or mist');
+  if(n.blueIn&&n.cloud<.6)r.push(r.length?'blue hour in the window':'dry streets, but a clean blue hour');
+  if(!r.length)r.push('dry streets and flat, clear air');
+  return r;
+}
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1), cap=s=>s[0].toUpperCase()+s.slice(1);
+function headline(n){
+  if(n.storm)return 'Thunderstorms. Leave the camera home.';
+  if(n.dark)return 'Most signs will be off by then.';
+  if(n.verdict==='GO')return n.fog>.6&&n.wet>.5?'Wet streets and maybe fog. Go.':n.fog>.6?'Grab the camera, it could get foggy.':'Grab the camera, the streets will shine.';
+  if(n.verdict==='MAYBE'&&n.blueIn&&n.wet<.25&&n.fog<.3)return 'Dry, but worth it for blue hour.';
+  if(n.verdict==='MAYBE')return 'Could be good. Check again closer in.';
+  return n.wet>.5||n.fog>.5?'Good mood, rough conditions.':'Not much atmosphere this night.';
+}
+function warnings(n){
+  const w=[];if(n.storm)w.push('Lightning is in the forecast.');
+  if(n.ice)w.push('Near or below freezing with wet ground, so watch for ice.');
+  if(n.rain>=.1||n.snow)w.push('Bring a rain cover and a lens cloth. The X-T30 series isn’t weather sealed.');
+  if(!n.dark&&n.to>n.off)w.push(`Many signs go off around ${time(n.off)}, so start early.`);
+  if(n.gust>45)w.push(`Gusts up to ${speed(n.gust)}.`);
+  return w.join(' ');
+}
+function settings(n){
+  const falling=n.rain>=.1||n.snow;
+  return {rows:[['Aperture',n.fog>.6?'f/2.8':'f/2 to f/2.8'],['Shutter',falling?'1/250 s':'1/125 s'],['Auto ISO limit','6400'],['Exposure comp.',n.fog>.6?'−0.3 EV':'−0.7 to −1 EV']],
+    tip:n.fog>.6?'Fog spreads the light, so shoot toward the sign and let the glow fill the frame. Focus on the sign’s edge, since haze can fool autofocus.'
+      :n.wet>.4?'Get low, close to a puddle, and give the reflection half the frame. Expose for the tubes so the color doesn’t clip to white.'
+      :'With dry streets, look for glass, car roofs and wet-looking paint for reflections. Expose for the tubes so the color doesn’t clip to white.'};
+}
+
+/* ---------- Drawing ---------- */
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const bar=(v,c)=>{const b=el('div','bar'),i=el('i');i.style.width=Math.round(clamp(v)*100)+'%';i.style.background=c;b.append(i);return b};
+function show(){
+  const n=nights[sel];if(!n)return;
+  const s=$('scene');s.style.color=COLOR[n.verdict];$('sign').textContent=n.verdict;
+  $('lit').style.opacity=n.verdict==='SKIP'?.12:1;$('wet').style.opacity=.08+.92*n.wet;$('fog').style.opacity=n.fog*.95;$('rain').style.opacity=n.rain>=.1?clamp(.4+n.rain/3):0;
+  $('when').textContent=`${nightName(n)}, ${day(n.noon,{month:'long',day:'numeric'})}`;
+  $('head').textContent=headline(n);$('why').textContent=`${cap(list(reasons(n)))}. Around ${deg(n.temp)} with gusts to ${speed(n.gust)}.`;$('warn').textContent=warnings(n);
+  $('win').textContent=span(n.from,n.to);$('blue').textContent=n.b0&&n.b1?span(n.b0,n.b1):'None this night';
+  $('score').textContent=n.score+' of 100';$('conf').textContent=n.lead<=1?'Fairly reliable':n.lead<=3?'Could shift':'Early look';
+  $('fogconf').textContent=n.fog<.15?'None expected':n.lead===0?'Uncertain':n.lead<=2?'Rough guess':'Long shot';drawSpots(n);
+  $('nights').replaceChildren(...nights.map((x,i)=>{
+    const b=el('button');b.type='button';b.setAttribute('aria-pressed',i===sel);b.dataset.i=i;
+    const v=el('span','verd',cap(x.verdict.toLowerCase()));v.style.color=x.verdict==='SKIP'?'var(--soft)':COLOR[x.verdict];
+    const m=el('span','mid');m.append(bar(x.score/100,COLOR[x.verdict]),el('span','soft',cap(list(reasons(x)))));
+    b.append(el('b','',nightName(x)),v,m,el('span','num',x.score));return b}));
+  $('hourTitle').textContent=nightName(n)+', hour by hour';
+  const head=el('div','hr head');head.append(...['Time','Wet street','Fog','Rain','Temp'].map(t=>el('span','',t)));
+  $('hours').replaceChildren(head,...n.hours.map(h=>{
+    const r=el('div','hr'+(h.t<n.to&&h.t+HOUR>n.from?' best':'')),tw=el('span','',h.temp==null?'':deg(h.temp).replace(/[FC]$/,''));tw.append(el('span','soft wind',' '+speed(h.wind)));
+    const cells=[['Wet street',h.wet,'#6fe3e1'],['Fog',h.fog,'#cbbcf5'],['Rain',h.rain/3,'#a78bfa']].map(([l,v,c])=>{const b=bar(v,c);b.setAttribute('role','img');b.setAttribute('aria-label',`${l} ${Math.round(clamp(v)*100)}%`);return b});
+    r.append(el('span','',hourName(h.t)),...cells,tw);return r}));
+  const k=settings(n);$('sets').replaceChildren(...k.rows.map(([a,b])=>{const d=el('div');d.append(el('dt','',a),el('dd','',b));return d}));$('tip').textContent=k.tip;
+}
+function rebuild(keep){
+  const old=keep&&nights[sel]?.date;nights=nightsFrom(api,opt,Date.now()/1000);
+  sel=Math.max(0,nights.findIndex(n=>n.date===old));show();
+}
+const note=t=>{$('note').hidden=!t;$('noteText').textContent=t||''};
+
+/* ---------- Spots ---------- */
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+const FACES=['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function cleanSpot(x){ // used for saved data and restored files alike
+  if(!x||typeof x.name!=='string'||!x.name.trim())return null;
+  const txt=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  return {id:txt(x.id,40)||uid(),name:txt(x.name,80),where:txt(x.where,160),note:txt(x.note,200),off:Number.isFinite(x.off)?x.off:null,
+    face:FACES.includes(x.face)?x.face:'',days:Array.isArray(x.days)?x.days.filter(d=>Number.isInteger(d)&&d>=0&&d<7):[],puddles:!!x.puddles,shot:!!x.shot};
+}
+const readSpots=()=>{const a=load('spots',[]);return Array.isArray(a)?a.map(cleanSpot).filter(Boolean):[]};
+let spots=readSpots(),editing=null,removed=null;
+const keep=()=>{try{localStorage.setItem('afterglow.spots',JSON.stringify(spots));return true}catch{$('fileMsg').textContent='This browser refused to save. Back up your spots before closing the page.';return false}finally{if(nights[sel])drawSpots(nights[sel])}};
+function sunAz(t,lat,lon){ // compass bearing of the sun
+  const r=Math.PI/180,d=t/86400+2440587.5-2451545,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46062+360.98564737*d+lon)*r-Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L));
+  return (Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(lat*r)-Math.tan(dec)*Math.cos(lat*r))/r+180+360)%360;
+}
+function planSpots(n,all,lat,lon){
+  const wd=new Date(n.date+'T12:00:00Z').getUTCDay();
+  return all.map(s=>{
+    const off=clock(n.noon,s.off??opt.off),end=Math.min(n.to,off),mins=(end-n.from)/60,why=[];
+    let ok=true,pts=0;
+    if(s.days.includes(wd)){ok=false;why.push('Dark on '+LONG[wd])}
+    else if(mins<20){ok=false;why.push(`${s.off==null?'Probably dark':'Goes dark'} by ${time(off)}, too early for this window`)}
+    else{
+      pts=clamp(mins/90)*20;if(!s.shot)pts+=15;
+      if(end<n.to)why.push(`${s.off==null?'Probably lit':'Lit'} until ${time(off)}, so go early`);else why.push('Lit for the whole window'+(s.off==null?', as far as we know':''));
+      if(s.puddles){pts+=35*n.wet;if(n.wet>.3)why.push('puddles likely')}
+      if(s.face&&n.blueIn){const look=(FACES.indexOf(s.face)*45+180)%360,gap=Math.abs((look-sunAz(n.b0,lat,lon)+540)%360-180);
+        if(gap<=60){pts+=8;why.push('sunset glow behind the sign at blue hour')}else if(gap>=120)why.push('deep blue sky behind the sign')}
+    }
+    return {s,ok,pts,why};
+  }).sort((a,b)=>b.ok-a.ok||b.pts-a.pts||a.s.name.localeCompare(b.s.name));
+}
+function drawSpots(n){
+  $('whereTitle').textContent='Where to go '+(nightName(n)==='Tonight'?'tonight':'on '+nightName(n));
+  if(!spots.length){$('spots').replaceChildren(el('p','','Add the signs you want to shoot. Each night, the ones that are lit and suit the weather move to the top.'));$('backup').hidden=true;return}
+  $('backup').hidden=false;
+  const go=n.verdict!=='SKIP';
+  $('spots').replaceChildren(...planSpots(n,spots,api.latitude,api.longitude).map((x,i)=>{
+    const {s}=x,row=el('div','spot'+(x.ok?'':' no')),t=el('div'),a=el('div','acts');
+    if(i===0&&x.ok&&go)t.append(el('div','first','Start here'));
+    t.append(el('h3','',s.name),el('div','',x.why.join(', ')));
+    const more=[s.where,s.note,s.shot?'Already photographed':''].filter(Boolean).join(' · ');if(more)t.append(el('div','soft',more));
+    if(s.where){const m=el('a','','Map');m.href='https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:s.where+(place&&place.name!=='My location'&&!s.where.includes(',')?', '+place.name:'')});m.target='_blank';m.rel='noopener';a.append(m)}
+    for(const [k,l] of[['shot',s.shot?'Shoot again':'Got it'],['edit','Edit'],['del','Remove']]){const b=el('button','',l);b.type='button';b.dataset.act=k;b.dataset.id=s.id;b.setAttribute('aria-label',`${l}: ${s.name}`);a.append(b)}
+    row.append(t,a);return row}));
+}
+const clockName=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')} ${m%1440<720?'AM':'PM'}`;
+$('sOff').append(new Option('Not sure',''),...Array.from({length:19},(_,i)=>1020+i*30).map(m=>new Option(clockName(m),m)),new Option('Stays on all night',2160));
+$('sFace').append(...FACES.map(f=>new Option(f,f)));
+$('sDays').append(...DAYS.map((d,i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=i;c.id='day'+i;l.htmlFor=c.id;l.append(c,d);return l}));
+function openSpot(s){editing=s?.id??null;$('dlgT').textContent=s?'Edit spot':'Add a spot';$('sName').value=s?.name??'';$('sWhere').value=s?.where??'';$('sNote').value=s?.note??'';
+  $('sOff').value=s?.off??'';$('sFace').value=s?.face??'';$('sPud').checked=!!s?.puddles;$('sDays').querySelectorAll('input').forEach(c=>c.checked=!!s?.days.includes(+c.value));$('dlg').showModal();$('sName').focus()}
+$('add').onclick=()=>openSpot();$('cancel').onclick=()=>$('dlg').close();
+$('spotForm').onsubmit=e=>{e.preventDefault();const old=spots.find(s=>s.id===editing);
+  const s=cleanSpot({id:old?.id,shot:old?.shot,name:$('sName').value,where:$('sWhere').value,note:$('sNote').value,off:$('sOff').value===''?null:+$('sOff').value,face:$('sFace').value,puddles:$('sPud').checked,days:[...$('sDays').querySelectorAll('input:checked')].map(c=>+c.value)});
+  if(!s){$('sName').value='';$('sName').reportValidity();return}
+  spots=old?spots.map(x=>x.id===s.id?s:x):[...spots,s];keep();$('dlg').close()};
+$('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=spots.find(x=>x.id===b.dataset.id);if(!s)return;
+  if(b.dataset.act==='edit')openSpot(s);
+  else if(b.dataset.act==='shot'){s.shot=!s.shot;keep()}
+  else{removed=s;spots=spots.filter(x=>x!==s);keep();$('gone').textContent=`Removed ${s.name}.`;$('undo').hidden=false}};
+$('undoBtn').onclick=()=>{if(removed)spots.push(removed);removed=null;$('undo').hidden=true;keep()};
+$('backup').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'afterglow',spots},null,2)],{type:'application/json'}));a.href=u;a.download='afterglow-spots.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text()),a=(Array.isArray(d)?d:d.spots).map(cleanSpot).filter(Boolean);if(!a.length)throw 0;
+    const m=new Map(spots.map(s=>[s.id,s]));a.forEach(s=>m.set(s.id,s));spots=[...m.values()];if(keep())$('fileMsg').textContent=`Restored ${a.length} ${a.length===1?'spot':'spots'}.`}
+  catch{$('fileMsg').textContent='That file isn’t an Afterglow backup. Nothing changed.'}};
+addEventListener('storage',e=>{if(e.key==='afterglow.spots'){spots=readSpots();if(nights[sel])drawSpots(nights[sel])}});
+
+/* ---------- Data ---------- */
+function sampleApi(){ // same shape as Open-Meteo, so it runs through the real scoring
+  const d=new Date();d.setHours(0,0,0,0);const t0=d/1000-86400,H={};
+  for(const k of['time','temperature_2m','dew_point_2m','relative_humidity_2m','visibility','wind_speed_10m','wind_gusts_10m','weather_code','precipitation','precipitation_probability','cloud_cover'])H[k]=[];
+  const mood=[0,3,1,0,2,0,3,1,0]; // 0 clear, 1 passing shower, 2 stormy, 3 rain then fog
+  for(let i=0;i<216;i++){const m=mood[Math.floor(i/24)],h=i%24,late=h>=16,T=7+5*Math.sin((h-9)/24*6.283),gap=m===3&&late?.4:m===1&&late?2.4:7;
+    const rain=m===3&&h>=13&&h<=18?.9:m===1&&h>=16&&h<=19?.45:m===2&&late?5:0;
+    const row=[t0+i*HOUR,T,T-gap,Math.round(100-gap*5),m===3&&h>=18?1800:m===2&&late?7000:24000,m===2?34:m===3?5:12,m===2?68:m===3?9:22,m===2&&late?95:rain?61:0,rain,rain?85:5,m?90:10];
+    Object.keys(H).forEach((k,j)=>H[k].push(row[j]))}
+  return {latitude:40,longitude:new Date().getTimezoneOffset()*-.25,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,hourly:H};
+}
+async function get(url){const c=new AbortController(),k=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(k)}}
+let run=0;
+async function refresh(){
+  const id=++run;$('place').textContent=place?place.name:'Set your town';
+  if(!place){sample=true;api=sampleApi();rebuild();note('This is a sample week. Set your town to see your real forecast.');return}
+  const key='v2,'+place.lat+','+place.lon,cache=load('cache',null),mine=cache?.key===key?cache:null;
+  if(mine){api=mine.api;sample=false;rebuild(true)}
+  if(mine&&Date.now()-mine.at<30*60e3){note('');return}
+  note('Getting the forecast…');
+  try{
+    const u=new URL('https://api.open-meteo.com/v1/forecast');
+    u.search=new URLSearchParams({latitude:place.lat,longitude:place.lon,timezone:'auto',timeformat:'unixtime',past_days:1,forecast_days:9,
+      hourly:'temperature_2m,cloud_cover,relative_humidity_2m,dew_point_2m,precipitation,precipitation_probability,weather_code,visibility,wind_speed_10m,wind_gusts_10m'});
+    const r=await get(u);if(id!==run)return;if(!r.hourly?.time?.length)throw Error('empty');
+    api=r;sample=false;save('cache',{key,at:Date.now(),api:r});rebuild(!!mine);note('');
+  }catch(e){if(id!==run)return;
+    if(mine)note(`Couldn’t reach the weather service. Showing the forecast saved ${new Date(mine.at).toLocaleString([],{weekday:'long',hour:'numeric',minute:'2-digit'})}.`);
+    else{sample=true;api=sampleApi();rebuild();note('Couldn’t reach the weather service, so this is a sample week. Reload to try again.')}}
+}
+
+/* ---------- Controls ---------- */
+const ST='AL:Alabama,AK:Alaska,AZ:Arizona,AR:Arkansas,CA:California,CO:Colorado,CT:Connecticut,DE:Delaware,DC:District of Columbia,FL:Florida,GA:Georgia,HI:Hawaii,ID:Idaho,IL:Illinois,IN:Indiana,IA:Iowa,KS:Kansas,KY:Kentucky,LA:Louisiana,ME:Maine,MD:Maryland,MA:Massachusetts,MI:Michigan,MN:Minnesota,MS:Mississippi,MO:Missouri,MT:Montana,NE:Nebraska,NV:Nevada,NH:New Hampshire,NJ:New Jersey,NM:New Mexico,NY:New York,NC:North Carolina,ND:North Dakota,OH:Ohio,OK:Oklahoma,OR:Oregon,PA:Pennsylvania,RI:Rhode Island,SC:South Carolina,SD:South Dakota,TN:Tennessee,TX:Texas,UT:Utah,VT:Vermont,VA:Virginia,WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming';
+const states=Object.fromEntries(ST.split(',').map(x=>x.split(':')));
+const finder=open=>{$('finder').hidden=!open;$('place').setAttribute('aria-expanded',open);if(open)$('q').focus()};
+const setPlace=p=>{place=p;save('place',p);$('hits').replaceChildren();$('q').value='';finder(false);refresh()};
+$('place').onclick=()=>finder($('finder').hidden);
+$('find').onsubmit=async e=>{e.preventDefault();
+  const [town,rest='']=$('q').value.split(',').map(x=>x.trim());if(town.length<2){$('hits').textContent='Type a town or ZIP code.';return}
+  const want=(states[rest.toUpperCase()]??rest).toLowerCase();$('hits').textContent='Searching…';
+  try{const r=await get('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:town,count:want?50:8}));
+    let a=r.results??[];if(want){const f=a.filter(x=>[x.admin1,x.country].some(y=>y?.toLowerCase().startsWith(want)));if(f.length)a=f}
+    if(!a.length){$('hits').textContent='No match. Try a nearby larger town.';return}
+    $('hits').replaceChildren(...a.slice(0,8).map(x=>{const b=el('button','',[x.name,x.admin1,x.country].filter(Boolean).join(', '));b.type='button';
+      b.onclick=()=>setPlace({name:[x.name,x.admin1].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude});return b}));
+  }catch{$('hits').textContent='Search isn’t reachable right now. Try again in a minute.'}};
+$('gps').onclick=()=>{if(!navigator.geolocation){$('hits').textContent='This browser doesn’t share location. Search instead.';return}
+  $('hits').textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>setPlace({name:'My location',lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)}),()=>{$('hits').textContent='Location is blocked or unavailable. Search instead.'},{timeout:10000})};
+$('nights').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;show();$('nights').children[sel].focus({preventScroll:true});scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+for(const k of['want','cut','off','unit']){$(k).value=String(opt[k]);$(k).onchange=()=>{opt[k]=k==='cut'||k==='off'?+$(k).value:$(k).value;save('opt',opt);rebuild(true)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+refresh();
+window.Afterglow={planSpots,sunAz,nightsFrom,toHours,crossing,sampleApi}; // handy in the console
+}
+</script>
+</body>
+</html>
