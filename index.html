@@ -277,7 +277,7 @@ function headline(n){
 function warnings(n){
   const w=[];if(n.storm)w.push('Lightning is in the forecast.');
   if(n.ice)w.push('Near or below freezing with wet ground, so watch for ice.');
-  if(n.rain>=.1||n.snow)w.push('Bring a rain cover and a lens cloth. The X-T30 series isn’t weather sealed.');
+  if((n.rain>=.1||n.snow)&&!n.storm)w.push('Hope your camera is weather sealed! If not, bring a rain cover and a lens cloth.');
   if(!n.dark&&n.to>n.off)w.push(`Many signs go off around ${time(n.off)}, so start early.`);
   if(n.gust>45)w.push(`Gusts up to ${speed(n.gust)}.`);
   return w.join(' ');
