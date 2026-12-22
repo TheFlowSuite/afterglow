@@ -6,7 +6,10 @@
 <title>afterglow</title>
 <meta name="description" content="Tells you which nights are worth taking the camera out for neon signs, wet streets and fog.">
 <meta name="theme-color" content="#150e26">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23150e26'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ff5cae' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1c63'/%3E%3Cpath fill='%23120b24' d='M0 19h32v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z'/%3E%3Cg fill='none' stroke-linecap='round' stroke-width='3.4'%3E%3Cpath stroke='%23ff5cae' d='M7.5 16a8.5 8.5 0 0 1 17 0M8.5 22.5h15'/%3E%3Cpath stroke='%236fe3e1' stroke-width='2.8' d='M13 27.3h6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="afterglow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Tilt+Neon&display=swap" rel="stylesheet">
 <style>
@@ -147,12 +150,14 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}.da
 
 <style>
 #hours{display:grid;gap:3px;margin-top:16px}
-.hr{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr)) 92px;gap:14px;align-items:center;padding:7px 10px;border-radius:8px}
-.hr.best{background:var(--raise)}.hr.head{color:var(--soft);font-size:15px}.hr .bar{margin:0}
+.hr{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr)) 92px;gap:14px;align-items:center;padding:7px 10px;border-radius:8px}
+.hr.best{background:var(--raise)}.hr.head{color:var(--soft);font-size:15px}.hr .bar{margin:0}.hr.head span:not(:first-child,:last-child){text-align:center}
+.sun{position:relative}.sun i{position:absolute;top:0}
+#legend{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}#legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
 .hr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:560px){.hr{grid-template-columns:52px repeat(3,minmax(0,1fr)) 48px;gap:9px;padding-inline:6px}.wind{display:none}}
+@media(max-width:560px){.hr{grid-template-columns:50px repeat(4,minmax(0,1fr)) 38px;gap:8px;padding-inline:6px}.wind{display:none}}
 </style>
-<section class="band"><div class="wrap"><h2 id="hourTitle">Hour by hour</h2><p class="soft">The shaded rows are the best window.</p><div id="hours"></div></div></section>
+<section class="band"><div class="wrap"><h2 id="hourTitle">Hour by hour</h2><p class="soft">The shaded rows are the best window.</p><div id="legend"></div><div id="hours"></div></div></section>
 
 <style>
 #kit{background:var(--raise)}#kit .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px}
@@ -239,7 +244,7 @@ function nightsFrom(api,opt,now){
   for(let k=0;k<dates.length-1&&out.length<7;k++){
     const noon=H.find(h=>h.date===dates[k]&&h.hour===12); if(!noon) continue;
     const cutH=H.find(h=>h.date===dates[k+(opt.cut<12?1:0)]&&h.hour===opt.cut); if(!cutH) continue;
-    const sunset=crossing(noon.t,lat,lon,-.833),b0=crossing(noon.t,lat,lon,-4),b1=crossing(noon.t,lat,lon,-8);
+    const sunset=crossing(noon.t,lat,lon,-.833),g0=crossing(noon.t,lat,lon,6),b0=crossing(noon.t,lat,lon,-4),b1=crossing(noon.t,lat,lon,-8);
     const first=b0??cutH.t-2*HOUR, end=Math.max(cutH.t,first+TUNE.windowMin*60);
     const start=Math.max(first,now); if(end-start<1800) continue; // that evening is over
     const lead=Math.max(0,Math.round((noon.t-now)/86400)), trust=TUNE.fogTrust[0]-TUNE.fogTrust[1]*lead, off=clock(noon.t,opt.off);
@@ -254,12 +259,12 @@ function nightsFrom(api,opt,now){
       const mood=clamp(mean(x=>x.s)+TUNE.blue*inBlue*(1-.5*mean(x=>x.h.cloud))*mean(x=>x.h.ok),0,100);
       const sky=w.sky*blueQ*inBlue*mean(x=>x.h.ok),m=Math.max(mood,sky);if(m>score+.5){score=m;best=i;led=sky>mood}}
     const pick=slots.slice(best,best+n),avg=f=>pick.reduce((a,x)=>a+f(x.h),0)/n,from=pick[0].t,to=from+n*900;
-    const N={blueQ,led,off,dark:from>=off,blueIn:!!(b0&&b1&&Math.min(b1,to,off)-Math.max(b0,from)>=600),cloud:avg(h=>h.cloud),date:dates[k],noon:noon.t,lead,sunset,b0,b1,from,to,score:Math.round(score),wet:avg(h=>h.wet),fog:avg(h=>h.fog),rain:avg(h=>h.rain),
+    const N={blueQ,led,off,dark:from>=off,blueIn:!!(b0&&b1&&Math.min(b1,to,off)-Math.max(b0,from)>=600),cloud:avg(h=>h.cloud),date:dates[k],noon:noon.t,lead,sunset,g0,b0,b1,from,to,score:Math.round(score),wet:avg(h=>h.wet),fog:avg(h=>h.fog),rain:avg(h=>h.rain),
       temp:avg(h=>h.temp??10),gust:Math.max(...pick.map(x=>x.h.gust)),storm:pick.some(x=>x.h.code>=95),snow:pick.some(x=>[71,73,75,77,85,86].includes(x.h.code)),
       ice:pick.some(x=>x.h.wet>.2&&x.h.temp!=null&&x.h.temp<=.5),peakRain:Math.max(...pick.map(x=>x.h.rain))};
     const before=H.filter(h=>h.t<from&&h.t>=from-8*HOUR&&h.rain>=.1); N.ended=N.rain<.1&&before.length?before.at(-1).t+HOUR:null;
     N.verdict=N.score>=TUNE.go?'GO':N.score>=TUNE.maybe?'MAYBE':'SKIP';
-    N.hours=H.filter(h=>h.t+HOUR>(sunset??first)&&h.t<end);
+    N.hours=H.filter(h=>h.t+HOUR>(g0??sunset??first)&&h.t<end);
     out.push(N);
   }
   return out;
@@ -333,11 +338,18 @@ function show(){
     const m=el('span','mid');m.append(bar(x.score/100,COLOR[x.verdict]),el('span','soft',cap(list(reasons(x)))));
     b.append(el('b','',nightName(x)),v,m,el('span','num',x.score));return b}));
   $('hourTitle').textContent=nightName(n)+', hour by hour';
-  const head=el('div','hr head');head.append(...['Time','Wet street','Fog','Rain','Temp'].map(t=>el('span','',t)));
+  const head=el('div','hr head');head.append(...['Time','Light','Wet','Fog','Rain','Temp'].map(t=>el('span','',t)));
+  const phases=[['Golden hour',n.g0,n.b0,'#ffb84d'],['Blue hour',n.b0,n.b1,'#4d8dff']].filter(x=>x[1]&&x[2]);
+  $('legend').replaceChildren(...phases.map(([l,a,b,c])=>{const d=el('span'),i=el('i');i.style.background=c;d.append(i,`${l} ${span(a,b)}`);return d}));
+  const light=h=>{ // the bar is the hour itself, so color sits where the light falls within it
+    const b=el('div','bar sun'),said=[];
+    for(const [l,a,z,c] of phases){const from=Math.max(a,h.t),to=Math.min(z,h.t+HOUR);if(to<=from)continue;
+      const i=el('i');i.style.left=(from-h.t)/36+'%';i.style.width=(to-from)/36+'%';i.style.background=c;b.append(i);said.push(`${l} ${span(from,to)}`)}
+    b.setAttribute('role','img');b.setAttribute('aria-label',said.join(', ')||'Dark');return b};
   $('hours').replaceChildren(head,...n.hours.map(h=>{
     const r=el('div','hr'+(h.t<n.to&&h.t+HOUR>n.from?' best':'')),tw=el('span','',h.temp==null?'':deg(h.temp).replace(/[FC]$/,''));tw.append(el('span','soft wind',' '+speed(h.wind)));
     const cells=[['Wet street',h.wet,'#6fe3e1'],['Fog',h.fog,'#cbbcf5'],['Rain',h.rain/3,'#a78bfa']].map(([l,v,c])=>{const b=bar(v,c);b.setAttribute('role','img');b.setAttribute('aria-label',`${l} ${Math.round(clamp(v)*100)}%`);return b});
-    r.append(el('span','',hourName(h.t)),...cells,tw);return r}));
+    r.append(el('span','',hourName(h.t)),light(h),...cells,tw);return r}));
   const k=settings(n);$('sets').replaceChildren(...k.rows.map(([a,b])=>{const d=el('div');d.append(el('dt','',a),el('dd','',b));return d}));$('tip').textContent=k.tip;
 }
 function rebuild(keep){
