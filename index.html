@@ -103,40 +103,6 @@ dl{margin:0;display:grid;gap:14px}dt{color:var(--soft);font-size:15px}dd{margin:
 </div></section>
 
 <style>
-#where{background:var(--raise)}.bar2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
-.pri{background:var(--violet);color:#150e26;border-color:var(--violet)}
-#spots{display:grid;gap:0;margin-top:14px}
-.spot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-block:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.spot h3{margin:0;font-size:18px}.spot.no h3{color:var(--soft)}.spot .first{color:var(--pink);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:6px}.acts button,.acts a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;background:none;border:1px solid var(--line);border-radius:10px;font-weight:600;text-decoration:none}
-#where button:not(.pri){background:var(--bg)}#save2{margin-top:14px;font-size:15px}#undo{margin-top:12px}
-dialog{width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px}dialog::backdrop{background:#0e091bcc}
-dialog input:not([type=checkbox]),dialog select{display:block;width:100%;margin-top:6px;background:var(--raise)}
-fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}.days{display:flex;flex-wrap:wrap;gap:4px 14px}
-.days label,.chk{display:flex;gap:8px;align-items:center;margin-top:6px;min-height:36px;font-weight:400}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--violet)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-@media(max-width:560px){.spot{grid-template-columns:1fr}}
-</style>
-<section class="band" id="where"><div class="wrap">
-  <div class="bar2"><h2 id="whereTitle">Where to go</h2><button id="add" class="pri" type="button">Add a spot</button></div>
-  <div id="spots"></div>
-  <p id="undo" role="status" hidden><span id="gone"></span> <button id="undoBtn" type="button">Undo</button></p>
-  <div id="save2" class="soft"><p>Spots are saved in this browser only. Keep a backup, since phones can clear site data.</p>
-    <div class="acts" style="margin-top:8px"><button id="backup" type="button">Back up spots</button><button id="restore" type="button">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="fileMsg" role="status"></p></div>
-</div></section>
-<dialog id="dlg" aria-labelledby="dlgT"><form id="spotForm">
-  <h2 id="dlgT">Add a spot</h2>
-  <label for="sName">Name<input id="sName" required maxlength="80" placeholder="Golden Dragon, red dragon sign"></label>
-  <label for="sWhere">Address or cross streets<input id="sWhere" maxlength="160"></label>
-  <div class="two"><label for="sOff">Sign goes off<select id="sOff"></select></label>
-  <label for="sFace">Sign faces<select id="sFace"><option value="">Not sure</option></select></label></div>
-  <fieldset><legend>Dark on these days</legend><div class="days" id="sDays"></div></fieldset>
-  <label class="chk" for="sPud"><input id="sPud" type="checkbox">Pavement holds puddles</label>
-  <label for="sNote">Note<input id="sNote" maxlength="200" placeholder="Best from across the street"></label>
-  <div class="bar2" style="margin-top:20px"><button type="button" id="cancel">Cancel</button><button class="pri">Save spot</button></div>
-</form></dialog>
-
-<style>
 #week{background:var(--deep)}
 #nights{display:grid;gap:6px;margin-top:16px}
 #nights button{display:grid;grid-template-columns:110px 74px minmax(0,1fr) 34px;gap:4px 16px;align-items:center;text-align:left;padding:12px 14px;background:none;border-color:transparent;font-weight:400}
@@ -331,7 +297,7 @@ function show(){
   $('head').textContent=headline(n);$('why').textContent=`${cap(list(reasons(n)))}. Around ${deg(n.temp)} with gusts to ${speed(n.gust)}.`;$('warn').textContent=warnings(n);
   $('win').textContent=span(n.from,n.to);$('blue').textContent=n.b0&&n.b1?span(n.b0,n.b1):'None this night';
   $('skyq').textContent=skyWord(n);$('dusk').style.opacity=n.led?n.blueQ:n.blueIn?n.blueQ*.5:0;$('score').textContent=n.score+' of 100';$('conf').textContent=n.lead<=1?'Fairly reliable':n.lead<=3?'Could shift':'Early look';
-  $('fogconf').textContent=n.fog<.15?'None expected':n.lead===0?'Uncertain':n.lead<=2?'Rough guess':'Long shot';drawSpots(n);
+  $('fogconf').textContent=n.fog<.15?'None expected':n.lead===0?'Uncertain':n.lead<=2?'Rough guess':'Long shot';
   $('nights').replaceChildren(...nights.map((x,i)=>{
     const b=el('button');b.type='button';b.setAttribute('aria-pressed',i===sel);b.dataset.i=i;
     const v=el('span','verd',cap(x.verdict.toLowerCase()));v.style.color=x.verdict==='SKIP'?'var(--soft)':COLOR[x.verdict];
@@ -357,79 +323,6 @@ function rebuild(keep){
   sel=Math.max(0,nights.findIndex(n=>n.date===old));show();
 }
 const note=t=>{$('note').hidden=!t;$('noteText').textContent=t||''};
-
-/* ---------- Spots ---------- */
-const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
-const FACES=['North','Northeast','East','Southeast','South','Southwest','West','Northwest'];
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function cleanSpot(x){ // used for saved data and restored files alike
-  if(!x||typeof x.name!=='string'||!x.name.trim())return null;
-  const txt=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
-  return {id:txt(x.id,40)||uid(),name:txt(x.name,80),where:txt(x.where,160),note:txt(x.note,200),off:Number.isFinite(x.off)?x.off:null,
-    face:FACES.includes(x.face)?x.face:'',days:Array.isArray(x.days)?x.days.filter(d=>Number.isInteger(d)&&d>=0&&d<7):[],puddles:!!x.puddles,shot:!!x.shot};
-}
-const readSpots=()=>{const a=load('spots',[]);return Array.isArray(a)?a.map(cleanSpot).filter(Boolean):[]};
-let spots=readSpots(),editing=null,removed=null;
-const keep=()=>{try{localStorage.setItem('afterglow.spots',JSON.stringify(spots));return true}catch{$('fileMsg').textContent='This browser refused to save. Back up your spots before closing the page.';return false}finally{if(nights[sel])drawSpots(nights[sel])}};
-function sunAz(t,lat,lon){ // compass bearing of the sun
-  const r=Math.PI/180,d=t/86400+2440587.5-2451545,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
-  const dec=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46062+360.98564737*d+lon)*r-Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L));
-  return (Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(lat*r)-Math.tan(dec)*Math.cos(lat*r))/r+180+360)%360;
-}
-function planSpots(n,all,lat,lon){
-  const wd=new Date(n.date+'T12:00:00Z').getUTCDay();
-  return all.map(s=>{
-    const off=clock(n.noon,s.off??opt.off),end=Math.min(n.to,off),mins=(end-n.from)/60,why=[];
-    let ok=true,pts=0;
-    if(s.days.includes(wd)){ok=false;why.push('Dark on '+LONG[wd])}
-    else if(mins<20){ok=false;why.push(`${s.off==null?'Probably dark':'Goes dark'} by ${time(off)}, too early for this window`)}
-    else{
-      pts=clamp(mins/90)*20;if(!s.shot)pts+=15;
-      if(end<n.to)why.push(`${s.off==null?'Probably lit':'Lit'} until ${time(off)}, so go early`);else why.push('Lit for the whole window'+(s.off==null?', as far as we know':''));
-      if(s.puddles){pts+=35*n.wet;if(n.wet>.3)why.push('puddles likely')}
-      if(s.face&&n.blueIn){const look=(FACES.indexOf(s.face)*45+180)%360,gap=Math.abs((look-sunAz(n.b0,lat,lon)+540)%360-180);
-        if(gap<=60){pts+=8;why.push('sunset glow behind the sign at blue hour')}else if(gap>=120)why.push('deep blue sky behind the sign')}
-    }
-    return {s,ok,pts,why};
-  }).sort((a,b)=>b.ok-a.ok||b.pts-a.pts||a.s.name.localeCompare(b.s.name));
-}
-function drawSpots(n){
-  $('whereTitle').textContent='Where to go '+(nightName(n)==='Tonight'?'tonight':'on '+nightName(n));
-  if(!spots.length){$('spots').replaceChildren(el('p','','Add the signs you want to shoot. Each night, the ones that are lit and suit the weather move to the top.'));$('backup').hidden=true;return}
-  $('backup').hidden=false;
-  const go=n.verdict!=='SKIP';
-  $('spots').replaceChildren(...planSpots(n,spots,api.latitude,api.longitude).map((x,i)=>{
-    const {s}=x,row=el('div','spot'+(x.ok?'':' no')),t=el('div'),a=el('div','acts');
-    if(i===0&&x.ok&&go)t.append(el('div','first','Start here'));
-    t.append(el('h3','',s.name),el('div','',x.why.join(', ')));
-    const more=[s.where,s.note,s.shot?'Already photographed':''].filter(Boolean).join(' · ');if(more)t.append(el('div','soft',more));
-    if(s.where){const m=el('a','','Map');m.href='https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:s.where+(place&&place.name!=='My location'&&!s.where.includes(',')?', '+place.name:'')});m.target='_blank';m.rel='noopener';a.append(m)}
-    for(const [k,l] of[['shot',s.shot?'Shoot again':'Got it'],['edit','Edit'],['del','Remove']]){const b=el('button','',l);b.type='button';b.dataset.act=k;b.dataset.id=s.id;b.setAttribute('aria-label',`${l}: ${s.name}`);a.append(b)}
-    row.append(t,a);return row}));
-}
-const clockName=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')} ${m%1440<720?'AM':'PM'}`;
-$('sOff').append(new Option('Not sure',''),...Array.from({length:19},(_,i)=>1020+i*30).map(m=>new Option(clockName(m),m)),new Option('Stays on all night',2160));
-$('sFace').append(...FACES.map(f=>new Option(f,f)));
-$('sDays').append(...DAYS.map((d,i)=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=i;c.id='day'+i;l.htmlFor=c.id;l.append(c,d);return l}));
-function openSpot(s){editing=s?.id??null;$('dlgT').textContent=s?'Edit spot':'Add a spot';$('sName').value=s?.name??'';$('sWhere').value=s?.where??'';$('sNote').value=s?.note??'';
-  $('sOff').value=s?.off??'';$('sFace').value=s?.face??'';$('sPud').checked=!!s?.puddles;$('sDays').querySelectorAll('input').forEach(c=>c.checked=!!s?.days.includes(+c.value));$('dlg').showModal();$('sName').focus()}
-$('add').onclick=()=>openSpot();$('cancel').onclick=()=>$('dlg').close();
-$('spotForm').onsubmit=e=>{e.preventDefault();const old=spots.find(s=>s.id===editing);
-  const s=cleanSpot({id:old?.id,shot:old?.shot,name:$('sName').value,where:$('sWhere').value,note:$('sNote').value,off:$('sOff').value===''?null:+$('sOff').value,face:$('sFace').value,puddles:$('sPud').checked,days:[...$('sDays').querySelectorAll('input:checked')].map(c=>+c.value)});
-  if(!s){$('sName').value='';$('sName').reportValidity();return}
-  spots=old?spots.map(x=>x.id===s.id?s:x):[...spots,s];keep();$('dlg').close()};
-$('spots').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=spots.find(x=>x.id===b.dataset.id);if(!s)return;
-  if(b.dataset.act==='edit')openSpot(s);
-  else if(b.dataset.act==='shot'){s.shot=!s.shot;keep()}
-  else{removed=s;spots=spots.filter(x=>x!==s);keep();$('gone').textContent=`Removed ${s.name}.`;$('undo').hidden=false}};
-$('undoBtn').onclick=()=>{if(removed)spots.push(removed);removed=null;$('undo').hidden=true;keep()};
-$('backup').onclick=()=>{const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'afterglow',spots},null,2)],{type:'application/json'}));a.href=u;a.download='afterglow-spots.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-$('restore').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text()),a=(Array.isArray(d)?d:d.spots).map(cleanSpot).filter(Boolean);if(!a.length)throw 0;
-    const m=new Map(spots.map(s=>[s.id,s]));a.forEach(s=>m.set(s.id,s));spots=[...m.values()];if(keep())$('fileMsg').textContent=`Restored ${a.length} ${a.length===1?'spot':'spots'}.`}
-  catch{$('fileMsg').textContent='That file isn’t an afterglow backup. Nothing changed.'}};
-addEventListener('storage',e=>{if(e.key==='afterglow.spots'){spots=readSpots();if(nights[sel])drawSpots(nights[sel])}});
 
 /* ---------- Data ---------- */
 function sampleApi(){ // same shape as Open-Meteo, so it runs through the real scoring
@@ -483,7 +376,7 @@ $('nights').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=+b.d
 for(const k of['want','cut','off','unit']){$(k).value=String(opt[k]);$(k).onchange=()=>{opt[k]=k==='cut'||k==='off'?+$(k).value:$(k).value;save('opt',opt);rebuild(true)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 refresh();
-window.Afterglow={planSpots,sunAz,nightsFrom,toHours,crossing,sampleApi}; // handy in the console
+window.Afterglow={nightsFrom,toHours,crossing,sampleApi}; // handy in the console
 }
 </script>
 </body>
